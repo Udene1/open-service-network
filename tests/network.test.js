@@ -13,8 +13,9 @@ test("the directory manifest and portable network agree", async () => {
   const network = validateNetwork(await readJson("../public/networks/service_directory.json"), entry.front_man);
   assert.equal(entry.hocon, "./networks/service_directory.json");
   const links = await readJson("../public/links.json");
-  assert.equal(links.networks.service_directory[network.tools[0].tools[0]], network.tools[0].tools[0]);
-  assert.equal(network.link_labels["http://localhost:4174/partners/brightgrid/provider_profile"], "BrightGrid Services · fictional demo provider");
+  assert.equal(links.networks.service_directory[peerUrl], peerUrl);
+  const peerUrl = network.tools[0].tools[0];
+  assert.equal(network.link_labels[peerUrl], "BrightGrid Services · fictional demo provider");
   assert.deepEqual(network.tools[0].tools, ["http://localhost:4174/partners/brightgrid/provider_profile"]);
 });
 
