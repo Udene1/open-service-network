@@ -87,3 +87,5 @@ See the [Open Agentic Web MVP specification](https://github.com/cognizant-ai-lab
 The browser runtime under `public/runtime/` is copied unchanged from the Open Agentic Web project's `skills/agentify-website/runtime/` directory. Its upstream README identifies the Apache-2.0 license and upstream source commit. The corresponding license is included at `public/runtime/LICENSE.txt`. Runtime files are not modified locally; project-specific behavior belongs in the published network, manifest, and site integration.
 
 Upstream: https://github.com/cognizant-ai-labs/agentic-web
+
+Local bridge security: the BrightGrid fixture allowlists only `http://127.0.0.1:4173`. If the directory origin changes, update `callerOrigins` in `public/partners/brightgrid/bridge/bridge-actions.js` to the exact origin. Do not use `*` for a deployed provider unless its public actions are intentionally open to every caller.

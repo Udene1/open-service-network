@@ -16,7 +16,7 @@ The directory's front agent references the provider network by its full URL. The
 3. The visitor is asked before the provider network is contacted.
 4. The provider manifest and network definition are fetched without cookies and without following redirects.
 5. The provider network is compiled and executed in the visitor's browser using the caller's active model router and step budget.
-6. If the provider needs to expose a website action across origins, the runtime connects to its same-origin action bridge. The bridge returns only actions the provider explicitly registers for the caller.
+6. If the provider needs to expose a website action across origins, the runtime connects to its same-origin action bridge. The bridge returns only actions the provider explicitly registers for the caller. The BrightGrid fixture uses an exact local directory-origin allowlist rather than wildcard exposure; a deployed demo must replace it with the exact public directory origin.
 7. The provider agent calls its read-only catalog action and returns grounded information to the directory agent.
 
 ## Demo boundary

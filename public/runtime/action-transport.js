@@ -4,6 +4,19 @@ import { registerFormActions, watchHostForms } from "./form-actions.js";
 import { loadDiscoveredActions } from "./discovered-actions.js";
 
 const protocol = "nsdeploy-actions-v1";
+
+// Keep bridge exposure origin-scoped. A malformed/opaque caller origin receives
+// no actions; wildcard exposure must be an explicit provider decision.
+export function bridgeActionsForCaller(registry, callerOrigin) {
+  if (typeof callerOrigin !== "string" || callerOrigin === "null") return [];
+  let parsed;
+  try { parsed = new URL(callerOrigin); } catch { return []; }
+  if (!["http:", "https:"].includes(parsed.protocol) || parsed.origin !== callerOrigin) return [];
+  return [...registry.entries.values()].filter((entry) =>
+    entry.availability !== "local-only" &&
+    (entry.callerOrigins.includes(callerOrigin) || entry.callerOrigins.includes("*")),
+  );
+}
 export function sameOriginAsset(base, path) {
   const url = new URL(path, `${base.replace(/\/$/, "")}/`);
   if (!["http:", "https:"].includes(url.protocol) || url.origin !== new URL(base).origin || url.username || url.password) throw new Error("Action assets must belong to their publishing origin.");
@@ -198,8 +211,7 @@ export async function serveActionBridge() {
   window.addEventListener("message", event => {
     if (connected || event.source !== peer || event.origin === "null" || event.data?.protocol !== protocol || event.data?.type !== "connect" || event.ports.length !== 1) return;
     connected = true; clearInterval(interval);
-    const caller = event.origin;
-    const allowed = [...registry.entries.values()].filter(e => e.availability !== "local-only" && (e.callerOrigins.includes(caller) || e.callerOrigins.includes("*")));
+    const allowed = bridgeActionsForCaller(registry, event.origin);
     const port = event.ports[0]; const seen = new Set(); let busy = false;
     port.onmessage = async ({ data }) => {
       const id = data?.id;

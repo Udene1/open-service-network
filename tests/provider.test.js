@@ -13,11 +13,20 @@ test("provider page registers a read-only catalog action", async () => {
   assert.deepEqual(await registered[0].execute({}), PROVIDER_CATALOG);
 });
 
-test("provider bridge shares only the public catalog to all origins", async () => {
+test("provider bridge shares only the public catalog to its configured caller", async () => {
   const registered = [];
   registerBridge({ register: (definition) => registered.push(definition) });
   assert.equal(registered.length, 1);
   assert.equal(registered[0].availability, "bridge");
-  assert.deepEqual(registered[0].callerOrigins, ["*"]);
+  assert.deepEqual(registered[0].callerOrigins, ["http://127.0.0.1:4173"]);
   assert.deepEqual(await registered[0].execute({}), PROVIDER_CATALOG);
+});
+
+
+test("provider bridge does not publish its catalog to unrelated origins", async () => {
+  const registered = [];
+  registerBridge({ register: (definition) => registered.push(definition) });
+  const allowed = registered[0].callerOrigins;
+  assert.deepEqual(allowed, ["http://127.0.0.1:4173"]);
+  assert.equal(allowed.includes("*"), false);
 });
