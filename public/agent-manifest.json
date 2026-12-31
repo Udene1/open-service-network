@@ -32,7 +32,7 @@
     "byok_router": "https://openrouter.ai/api/v1"
   },
   "allowed_peers": [
-    "http://localhost:4173"
+    "http://localhost:4174"
   ],
   "linking": {
     "protocol": "nsdeploy-link/v1",
