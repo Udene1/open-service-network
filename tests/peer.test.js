@@ -66,3 +66,27 @@ test("rejects insecure non-local peer URLs", async () => {
     fetchImpl: fakeFetch([]),
   }), /must use HTTPS/);
 });
+
+
+test("requires separate consent before fetching a cross-origin network artifact", async () => {
+  const calls = [];
+  const consents = [];
+  const fetchImpl = async (url, options) => {
+    calls.push({ url, redirect: options.redirect });
+    const body = url.endsWith("agent-manifest.json")
+      ? { networks: [{ name: "provider", front_man: "provider_agent", hocon: "https://cdn.example/provider.json" }] }
+      : network;
+    return { ok: true, status: 200, text: async () => JSON.stringify(body) };
+  };
+  const result = await resolvePeer("https://provider.example/agents/provider", {
+    consent: async (request) => {
+      consents.push(request.origin);
+      return consents.length === 1;
+    },
+    fetchImpl,
+  });
+  assert.equal(result.status, "declined");
+  assert.deepEqual(consents, ["https://provider.example", "https://cdn.example"]);
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].redirect, "error");
+});
