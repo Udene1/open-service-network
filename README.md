@@ -41,6 +41,7 @@ public/
   site.js                   Browser runtime bootstrap
   runtime/                  Vendored reference runtime (unchanged)
   networks/                 Portable network definitions
+  partners/brightgrid/      Fictional provider with a public action bridge
   styles.css                Presentation
   assistant.css             Runtime theme
 src/
@@ -61,7 +62,7 @@ npm run check
 npm run serve
 ```
 
-Open http://localhost:4173.
+Open http://localhost:4173. The assistant can ask for the demo provider network URL; enter `http://localhost:4173/partners/brightgrid/provider_profile` when prompted. BrightGrid is fictional and its catalog is synthetic.
 
 ## Status
 
