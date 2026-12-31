@@ -1,0 +1,94 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { mkdtemp, mkdir, rm, writeFile } from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
+import { validatePublication } from "../src/publication.js";
+
+const writeJson = (file, value) => writeFile(file, JSON.stringify(value, null, 2));
+
+async function fixture(t) {
+  const root = await mkdtemp(path.join(os.tmpdir(), "osn-publication-"));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  await mkdir(path.join(root, "networks"), { recursive: true });
+  await writeJson(path.join(root, "agent-manifest.json"), {
+    networks: [{ name: "directory", front_man: "directory_agent", hocon: "./networks/directory.json" }],
+    peer_policy: { mode: "closed" },
+    allowed_peers: ["https://provider.example"],
+  });
+  await writeJson(path.join(root, "networks/directory.json"), {
+    tools: [{ name: "directory_agent", tools: ["https://provider.example/network"] }],
+  });
+  await writeJson(path.join(root, "links.json"), {
+    version: 1,
+    networks: { directory: { "https://provider.example/network": "https://provider.example/network" } },
+  });
+  return root;
+}
+
+test("validates every real publication, network, action asset and peer binding", async () => {
+  const report = await validatePublication(new URL("../public/", import.meta.url).pathname);
+  assert.equal(report.manifests, 3);
+  assert.equal(report.networks, 2);
+  assert.equal(report.bridges, 1);
+  assert.ok(report.publications.some((item) => item.kind === "action-bridge"));
+  assert.ok(report.publications.some((item) => item.networks.some((network) => network.peerOrigins.includes("http://127.0.0.1:4174"))));
+});
+
+test("rejects a remote reference without an exact links.json binding", async (t) => {
+  const root = await fixture(t);
+  await writeJson(path.join(root, "links.json"), { version: 1, networks: { directory: {} } });
+  await assert.rejects(validatePublication(root), /unbound peer reference/);
+});
+
+test("rejects a peer outside a closed manifest allowlist", async (t) => {
+  const root = await fixture(t);
+  await writeJson(path.join(root, "agent-manifest.json"), {
+    networks: [{ name: "directory", front_man: "directory_agent", hocon: "./networks/directory.json" }],
+    peer_policy: { mode: "closed" }, allowed_peers: [],
+  });
+  await assert.rejects(validatePublication(root), /not in allowed_peers/);
+});
+
+test("rejects network artifact path traversal", async (t) => {
+  const root = await fixture(t);
+  await writeJson(path.join(root, "agent-manifest.json"), {
+    networks: [{ name: "directory", front_man: "directory_agent", hocon: "../outside.json" }],
+  });
+  await assert.rejects(validatePublication(root), /clean relative asset path|escapes its publishing directory/);
+});
+
+
+test("resolves an exact reference through links.json before checking the target origin", async (t) => {
+  const root = await fixture(t);
+  await writeJson(path.join(root, "agent-manifest.json"), {
+    networks: [{ name: "directory", front_man: "directory_agent", hocon: "./networks/directory.json" }],
+    peer_policy: { mode: "closed" }, allowed_peers: ["https://provider-edge.example"],
+  });
+  await writeJson(path.join(root, "links.json"), {
+    version: 1, networks: { directory: {
+      "https://provider.example/network": "https://provider-edge.example/published/network",
+    } },
+  });
+  const report = await validatePublication(root);
+  assert.deepEqual(report.publications[0].networks[0].peerOrigins, ["https://provider-edge.example"]);
+});
+
+test("rejects a non-origin allowed_peers entry even when no peer is referenced", async (t) => {
+  const root = await fixture(t);
+  await writeJson(path.join(root, "networks/directory.json"), { tools: [{ name: "directory_agent", tools: [] }] });
+  await writeJson(path.join(root, "agent-manifest.json"), {
+    networks: [{ name: "directory", front_man: "directory_agent", hocon: "./networks/directory.json" }],
+    peer_policy: { mode: "closed" }, allowed_peers: ["https://provider.example/path"],
+  });
+  await assert.rejects(validatePublication(root), /exact origins/);
+});
+
+
+test("rejects URL-encoded traversal in a published asset path", async (t) => {
+  const root = await fixture(t);
+  await writeJson(path.join(root, "agent-manifest.json"), {
+    networks: [{ name: "directory", front_man: "directory_agent", hocon: "%2e%2e/outside.json" }],
+  });
+  await assert.rejects(validatePublication(root), /escapes its publishing directory/);
+});

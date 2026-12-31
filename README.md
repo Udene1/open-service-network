@@ -84,8 +84,14 @@ See the [Open Agentic Web MVP specification](https://github.com/cognizant-ai-lab
 
 ## Third-party runtime
 
-The browser runtime under `public/runtime/` is copied unchanged from the Open Agentic Web project's `skills/agentify-website/runtime/` directory. Its upstream README identifies the Apache-2.0 license and upstream source commit. The corresponding license is included at `public/runtime/LICENSE.txt`. Runtime files are not modified locally; project-specific behavior belongs in the published network, manifest, and site integration.
+The browser runtime under `public/runtime/` is vendored from the Open Agentic Web project's `skills/agentify-website/runtime/` directory. Its upstream README identifies the Apache-2.0 license and upstream source commit. The corresponding license is included at `public/runtime/LICENSE.txt`. The `action-transport.js` file contains one documented local hardening change: bridge action catalogs are filtered against exact caller origins before exposure. Keep other runtime changes isolated and reviewable against upstream.
 
 Upstream: https://github.com/cognizant-ai-labs/agentic-web
 
 Local bridge security: the BrightGrid fixture allowlists only `http://127.0.0.1:4173`. If the directory origin changes, update `callerOrigins` in `public/partners/brightgrid/bridge/bridge-actions.js` to the exact origin. Do not use `*` for a deployed provider unless its public actions are intentionally open to every caller.
+
+## Validate a provider publication
+
+Run `npm run validate:publication` before publishing. The validator walks `public/`, validates each site manifest and network definition, checks the front-agent references, verifies every remote network reference has an exact `links.json` binding, enforces closed peer allowlists against the resolved target origin, and confirms declared action modules and bridges exist. It also recognises the reference runtime's smaller action-bridge manifest.
+
+Use `npm run verify` to run the full test suite, syntax checks, and publication validation together.
