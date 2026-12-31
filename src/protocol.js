@@ -67,7 +67,7 @@ export function validateNetwork(network, expectedFrontMan) {
     if (!Array.isArray(tool.tools)) continue;
     for (const reference of tool.tools) {
       if (typeof reference === "string" && !/^https?:\/\//i.test(reference) &&
-          !names.has(reference)) {
+          !names.has(reference) && !Object.hasOwn(network.link_labels || {}, reference)) {
         throw new TypeError(`Agent "${tool.name}" references missing local tool "${reference}"`);
       }
     }
