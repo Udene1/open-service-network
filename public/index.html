@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explore an open network of interoperable service agents.">
+  <title>Open Service Network</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="wordmark" href="/">OSN<span>.</span></a>
+    <span class="topnote">OPEN AGENTIC WEB · EXPERIMENTAL</span>
+  </header>
+  <main>
+    <section class="hero">
+      <p class="eyebrow">A more open internet for services</p>
+      <h1>Services should be<br><em>discoverable by agents.</em></h1>
+      <p class="lede">An open network where independent websites publish capabilities that people and their AI agents can discover and use — without handing control to a central platform.</p>
+      <div class="principles">
+        <span>Portable networks</span><span>Browser execution</span><span>Your model, your key</span><span>Explicit consent</span>
+      </div>
+    </section>
+
+    <section class="workspace" aria-labelledby="network-heading">
+      <div class="section-head">
+        <div><p class="eyebrow">LIVE NETWORK ARTIFACT</p><h2 id="network-heading">This website's agent network</h2></div>
+        <span id="network-status" class="status">Loading…</span>
+      </div>
+      <article class="network-card">
+        <div class="network-icon">↗</div>
+        <div class="network-copy">
+          <h3 id="network-name">Service Directory</h3>
+          <p id="network-description">Loading the published network definition…</p>
+          <div class="meta"><span id="front-agent">Front agent: —</span><span id="agent-count">—</span></div>
+        </div>
+      </article>
+
+      <div class="peer-panel">
+        <div>
+          <p class="eyebrow">CROSS-SITE INTEROPERABILITY</p>
+          <h2>Connect to another agentic website</h2>
+          <p>Enter a published network URL. The peer is not contacted until you approve the origin and requested network.</p>
+        </div>
+        <form id="peer-form">
+          <label for="peer-url">Peer network URL</label>
+          <input id="peer-url" name="peerUrl" type="url" placeholder="https://provider.example/agents/provider" required>
+          <button type="submit">Review and connect</button>
+        </form>
+        <div id="peer-result" class="peer-result" role="status" aria-live="polite">No peer connected.</div>
+      </div>
+    </section>
+
+    <section class="explain">
+      <p class="eyebrow">THE IDEA</p>
+      <h2>Not another marketplace.<br>A protocol for the web.</h2>
+      <div class="explain-grid">
+        <article><span>01</span><h3>Publish</h3><p>A provider publishes a portable description of its agents and capabilities as public JSON.</p></article>
+        <article><span>02</span><h3>Discover</h3><p>Another website can resolve the exact network from the provider's public manifest.</p></article>
+        <article><span>03</span><h3>Consent</h3><p>The visitor sees which origin will be contacted and decides whether to proceed.</p></article>
+        <article><span>04</span><h3>Compose</h3><p>The peer's agent graph runs in the visitor's browser under the visitor's active inference configuration.</p></article>
+      </div>
+    </section>
+  </main>
+  <footer><span>OPEN SERVICE NETWORK</span><span>Built for an interoperable web.</span></footer>
+</body>
+</html>
