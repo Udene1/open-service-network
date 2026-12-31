@@ -22,3 +22,14 @@
 @media (max-width: 720px) {
   .assistant-shell { padding: 18px; }
 }
+
+.assistant-panels {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 240px;
+  gap: 16px;
+  margin-top: 16px;
+}
+#agent-app.ns-composed-app [data-ns-slot="chat"] { height: 720px; }
+@media (max-width: 760px) {
+  .assistant-panels { grid-template-columns: 1fr; }
+}
