@@ -12,8 +12,10 @@ test("the directory manifest and portable network agree", async () => {
   const entry = manifest.networks.find((item) => item.name === "service_directory");
   const network = validateNetwork(await readJson("../public/networks/service_directory.json"), entry.front_man);
   assert.equal(entry.hocon, "./networks/service_directory.json");
-  assert.ok(network.link_labels.brightgrid_provider);
-  assert.ok(network.tools[0].tools.includes("brightgrid_provider"));
+  const links = await readJson("../public/links.json");
+  assert.equal(links.networks.service_directory[network.tools[0].tools[0]], network.tools[0].tools[0]);
+  assert.equal(network.link_labels["http://localhost:4174/partners/brightgrid/provider_profile"], "BrightGrid Services · fictional demo provider");
+  assert.deepEqual(network.tools[0].tools, ["http://localhost:4174/partners/brightgrid/provider_profile"]);
 });
 
 test("the provider publishes a valid agent network and action bridge", async () => {
