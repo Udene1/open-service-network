@@ -1,6 +1,8 @@
 {
   "version": 1,
   "networks": {
-    "service_directory": {}
+    "service_directory": {
+      "http://localhost:4173/partners/brightgrid/provider_profile": "http://localhost:4173/partners/brightgrid/provider_profile"
+    }
   }
 }
