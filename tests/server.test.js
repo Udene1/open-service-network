@@ -47,13 +47,26 @@ test("resolves the real provider manifest and network across two local origins",
   });
 
   const providerPort = providerServer.address().port;
-  const providerUrl = `http://127.0.0.1:${providerPort}/partners/brightgrid/provider_profile`;
+  const directoryPort = directoryServer.address().port;
+  const providerOrigin = `http://127.0.0.1:${providerPort}`;
+  const directoryOrigin = `http://127.0.0.1:${directoryPort}`;
+  assert.notEqual(providerOrigin, directoryOrigin);
+  const providerUrl = `${providerOrigin}/partners/brightgrid/provider_profile`;
   const { resolvePeer } = await import("../src/peer.js");
   const consentRequests = [];
+  const peerFetches = [];
   const result = await resolvePeer(providerUrl, {
     consent: async (request) => {
       consentRequests.push(request);
       return true;
+    },
+    fetchImpl: async (url, options) => {
+      const response = await fetch(url, {
+        ...options,
+        headers: { ...options.headers, origin: directoryOrigin },
+      });
+      peerFetches.push({ url, allowOrigin: response.headers.get("access-control-allow-origin") });
+      return response;
     },
   });
 
@@ -62,7 +75,9 @@ test("resolves the real provider manifest and network across two local origins",
   assert.equal(result.frontMan, "provider_assistant");
   assert.ok(result.network.tools.some((tool) => tool.name === "website_get_provider_catalog"));
   assert.equal(consentRequests.length, 1);
-  assert.equal(consentRequests[0].origin, `http://127.0.0.1:${providerPort}`);
+  assert.equal(consentRequests[0].origin, providerOrigin);
+  assert.equal(peerFetches.length, 2);
+  assert.ok(peerFetches.every((item) => item.allowOrigin === "*"));
   assert.match(result.manifestUrl, /partners\/brightgrid\/agent-manifest\.json$/);
   assert.match(result.artifactUrl, /partners\/brightgrid\/provider_profile\.network\.json$/);
 });
