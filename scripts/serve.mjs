@@ -18,8 +18,9 @@ const types = {
 export function resolveRequestPath(urlPath) {
   const pathname = decodeURIComponent(new URL(urlPath, "http://localhost").pathname);
   const relative = pathname === "/" ? "index.html" : pathname.replace(/^\/+/, "");
-  const base = relative.startsWith("src/") ? root : publicRoot;
-  const file = path.resolve(base, relative);
+  const isSource = relative.startsWith("src/");
+  const base = isSource ? path.join(root, "src") : publicRoot;
+  const file = path.resolve(base, isSource ? relative.slice(4) : relative);
   if (file !== base && !file.startsWith(base + path.sep)) {
     throw new Error("Path is outside the served directory");
   }
@@ -66,7 +67,7 @@ export function createStaticServer() {
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const port = Number(process.env.PORT ?? 4173);
   const server = createStaticServer();
-  server.listen(port, "0.0.0.0", () => {
+  server.listen(port, "127.0.0.1", () => {
     process.stdout.write(`Open Service Network: http://localhost:${port}\n`);
   });
 }
