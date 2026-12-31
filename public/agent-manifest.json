@@ -19,8 +19,9 @@
     }
   ],
   "peer_policy": {
-    "mode": "open",
-    "note": "Any HTTPS peer network may be proposed by the visitor, but each external origin requires explicit consent before it is contacted."
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Only the configured demo provider origin is eligible for peer calls. The visitor must still approve each remote agent call."
   },
   "deployment": {
     "mode": "static",
@@ -29,5 +30,26 @@
   },
   "llm_router": {
     "byok_router": "https://openrouter.ai/api/v1"
+  },
+  "allowed_peers": [
+    "http://localhost:4173"
+  ],
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "service_directory",
+        "front_man": "service_directory_agent",
+        "aliases": [
+          "service_directory",
+          "service_directory_agent"
+        ],
+        "url": "service_directory"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
   }
 }
