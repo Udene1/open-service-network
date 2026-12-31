@@ -1,0 +1,24 @@
+.assistant-shell { margin: 0 0 76px; border: 1px solid var(--line); border-radius: 18px; padding: 28px; background: #151c15; }
+.assistant-shell > p:not(.eyebrow) { max-width: 760px; color: var(--muted); line-height: 1.65; }
+#assistant-status { color: var(--accent); font-size: 12px; }
+#agent-app {
+  --ns-font: Inter, ui-sans-serif, system-ui, sans-serif;
+  --ns-bg: #101710;
+  --ns-fg: #edf2e9;
+  --ns-primary: #a7df70;
+  --ns-accent: #a7df70;
+  --ns-border: #344132;
+  --ns-panelbg: #192119;
+  --ns-msgbg: #202a20;
+  --ns-muted: #a3ad9f;
+  color: var(--ns-fg);
+}
+#agent-app .ns-chat { min-height: 460px; background: var(--ns-bg); }
+#agent-app button { margin: 0; }
+#agent-app .ns-w-choice { color: var(--ns-fg); }
+#agent-app .ns-consent { background: #29311e; color: #edf2e9; }
+#agent-app .ns-consent-actions { flex-wrap: wrap; }
+#agent-app .ns-consent-actions button { white-space: nowrap; }
+@media (max-width: 720px) {
+  .assistant-shell { padding: 18px; }
+}
