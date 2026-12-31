@@ -33,3 +33,36 @@ test("serves public artifacts with cross-origin read headers and no cookies", as
   assert.equal(head.status, 200);
   assert.equal(await head.text(), "");
 });
+
+
+test("resolves the real provider manifest and network across two local origins", async (t) => {
+  const providerServer = createStaticServer();
+  const directoryServer = createStaticServer();
+  const listen = (server) => new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  await listen(providerServer);
+  await listen(directoryServer);
+  t.after(async () => {
+    await Promise.all([providerServer, directoryServer].map((server) =>
+      new Promise((resolve) => server.close(resolve))));
+  });
+
+  const providerPort = providerServer.address().port;
+  const providerUrl = `http://127.0.0.1:${providerPort}/partners/brightgrid/provider_profile`;
+  const { resolvePeer } = await import("../src/peer.js");
+  const consentRequests = [];
+  const result = await resolvePeer(providerUrl, {
+    consent: async (request) => {
+      consentRequests.push(request);
+      return true;
+    },
+  });
+
+  assert.equal(result.status, "resolved");
+  assert.equal(result.networkName, "provider_profile");
+  assert.equal(result.frontMan, "provider_assistant");
+  assert.ok(result.network.tools.some((tool) => tool.name === "website_get_provider_catalog"));
+  assert.equal(consentRequests.length, 1);
+  assert.equal(consentRequests[0].origin, `http://127.0.0.1:${providerPort}`);
+  assert.match(result.manifestUrl, /partners\/brightgrid\/agent-manifest\.json$/);
+  assert.match(result.artifactUrl, /partners\/brightgrid\/provider_profile\.network\.json$/);
+});
