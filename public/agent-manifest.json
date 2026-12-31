@@ -1,0 +1,27 @@
+{
+  "brand": "Open Service Network",
+  "networks": [
+    {
+      "name": "service_directory",
+      "front_man": "service_directory_agent",
+      "hocon": "./networks/service_directory.json",
+      "description": "Helps visitors discover independent service providers and ask their published agents about publicly available services.",
+      "tags": ["services", "discovery", "open-agentic-web"],
+      "sample_queries": [
+        "Find a service provider that can help with my request.",
+        "What can this provider's agent tell me?",
+        "Compare the services described by these independent providers."
+      ]
+    }
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "allowed_peers": [],
+    "note": "No third-party origin is contacted until the visitor explicitly approves the request."
+  },
+  "deployment": {
+    "mode": "static",
+    "browser_execution": true,
+    "visitor_controlled_inference": true
+  }
+}
