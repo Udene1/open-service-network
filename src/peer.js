@@ -47,7 +47,7 @@ export async function resolvePeer(networkUrl, {
   }
 
   const manifestUrl = new URL("agent-manifest.json", target.baseUrl).href;
-  const manifestResponse = await fetchImpl(manifestUrl, { method: "GET", signal });
+  const manifestResponse = await fetchImpl(manifestUrl, { method: "GET", signal, redirect: "error" });
   if (!manifestResponse.ok) {
     throw new Error(`Peer manifest request failed with HTTP ${manifestResponse.status}`);
   }
@@ -56,7 +56,19 @@ export async function resolvePeer(networkUrl, {
   if (!entry) throw new Error(`Peer does not publish the exact network "${target.name}"`);
 
   const artifactUrl = resolveArtifactUrl(target.baseUrl, entry.hocon);
-  const networkResponse = await fetchImpl(artifactUrl, { method: "GET", signal });
+  const artifactOrigin = new URL(artifactUrl).origin;
+  if (artifactOrigin !== new URL(target.baseUrl).origin) {
+    const artifactApproved = await consent({
+      origin: artifactOrigin,
+      network: target.name,
+      networkUrl: artifactUrl,
+      purpose: "Fetch the network definition published by the peer manifest",
+    });
+    if (artifactApproved !== true) {
+      return { status: "declined", network: target.name, origin: artifactOrigin };
+    }
+  }
+  const networkResponse = await fetchImpl(artifactUrl, { method: "GET", signal, redirect: "error" });
   if (!networkResponse.ok) {
     throw new Error(`Peer network request failed with HTTP ${networkResponse.status}`);
   }
