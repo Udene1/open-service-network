@@ -27,7 +27,7 @@ The initial demonstration will model a small service marketplace:
 - the visitor sees and approves the external contact before the peer is fetched;
 - the provider network runs in the visitor's browser using the visitor's active inference configuration.
 
-The first iteration focuses on protocol artifacts, validation, peer resolution, and consent. Model orchestration and real service actions will be added in subsequent milestones.
+The first iteration includes protocol artifacts, validation, consent-gated peer resolution, and the upstream browser runtime. The runtime is vendored unchanged so the project can execute portable agent graphs instead of inventing a second orchestration engine. The service-provider bridge and a genuinely independent peer deployment are the next milestones.
 
 ## Repository layout
 
@@ -37,8 +37,12 @@ public/
   networks/
     service_directory.json  Portable network definition
   index.html                Demo page
-  app.js                    Browser demonstration
+  app.js                    Artifact inspector
+  site.js                   Browser runtime bootstrap
+  runtime/                  Vendored reference runtime (unchanged)
+  networks/                 Portable network definitions
   styles.css                Presentation
+  assistant.css             Runtime theme
 src/
   protocol.js               Manifest and network validation
   peer.js                   Consent-gated peer resolution
@@ -66,3 +70,9 @@ Early development. The current milestone establishes and tests the public artifa
 ## Specification
 
 See the [Open Agentic Web MVP specification](https://github.com/cognizant-ai-labs/agentic-web/blob/main/docs/worldwide_agentic_web_mvp_spec.md). The upstream specification is evolving; implementation decisions should be checked against its latest version.
+
+## Third-party runtime
+
+The browser runtime under `public/runtime/` is copied unchanged from the Open Agentic Web project's `skills/agentify-website/runtime/` directory. Its upstream README identifies the Apache-2.0 license and upstream source commit. The corresponding license is included at `public/runtime/LICENSE.txt`. Runtime files are not modified locally; project-specific behavior belongs in the published network, manifest, and site integration.
+
+Upstream: https://github.com/cognizant-ai-labs/agentic-web
