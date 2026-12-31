@@ -9,7 +9,7 @@
   },
   "scripts": {
     "test": "node --test",
-    "check": "node --check src/protocol.js && node --check src/peer.js && node --check public/app.js",
+    "check": "node --check src/protocol.js && node --check src/peer.js && node --check public/app.js && node --check public/site.js && node --check scripts/serve.mjs",
     "serve": "node scripts/serve.mjs"
   },
   "license": "MIT"
