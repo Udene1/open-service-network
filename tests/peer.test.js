@@ -156,3 +156,27 @@ test("requires a separate approval for cross-origin artifacts before fetching th
   assert.equal(calls.length, 1);
   assert.match(calls[0].url, /agent-manifest\.json$/);
 });
+
+
+test("loads an approved cross-origin artifact after a second consent decision", async () => {
+  const calls = [];
+  const approvals = [];
+  const fetchImpl = async (url, options) => {
+    calls.push({ url, options });
+    const body = url.endsWith("agent-manifest.json")
+      ? { networks: [{ name: "provider", front_man: "provider_agent", hocon: "https://cdn.example/provider.json" }] }
+      : network;
+    return { ok: true, status: 200, text: async () => JSON.stringify(body) };
+  };
+  const result = await resolvePeer("https://provider.example/agents/provider", {
+    consent: async (request) => {
+      approvals.push(request.origin);
+      return true;
+    },
+    fetchImpl,
+  });
+  assert.equal(result.status, "resolved");
+  assert.deepEqual(approvals, ["https://provider.example", "https://cdn.example"]);
+  assert.equal(calls.length, 2);
+  assert.match(calls[1].url, /cdn\.example\/provider\.json$/);
+});
