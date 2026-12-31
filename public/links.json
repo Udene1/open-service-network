@@ -2,7 +2,7 @@
   "version": 1,
   "networks": {
     "service_directory": {
-      "http://localhost:4174/partners/brightgrid/provider_profile": "http://localhost:4174/partners/brightgrid/provider_profile"
+      "http://127.0.0.1:4174/partners/brightgrid/provider_profile": "http://127.0.0.1:4174/partners/brightgrid/provider_profile"
     }
   }
 }
