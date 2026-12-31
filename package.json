@@ -1,0 +1,16 @@
+{
+  "name": "open-service-network",
+  "version": "0.1.0",
+  "private": false,
+  "description": "An open, browser-native network of interoperable agentic websites",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test",
+    "check": "node --check src/protocol.js && node --check src/peer.js && node --check public/app.js",
+    "serve": "node scripts/serve.mjs"
+  },
+  "license": "MIT"
+}
