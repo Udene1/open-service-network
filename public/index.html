@@ -6,7 +6,9 @@
   <meta name="description" content="Explore an open network of interoperable service agents.">
   <title>Open Service Network</title>
   <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./assistant.css">
   <script type="module" src="./app.js"></script>
+  <script type="module" src="./site.js"></script>
 </head>
 <body>
   <header class="topbar">
@@ -49,6 +51,21 @@
           <button type="submit">Review and connect</button>
         </form>
         <div id="peer-result" class="peer-result" role="status" aria-live="polite">No peer connected.</div>
+      </div>
+    </section>
+
+    <section class="assistant-shell" aria-labelledby="assistant-heading">
+      <p class="eyebrow">YOUR AGENT WORKSPACE</p>
+      <h2 id="assistant-heading">Ask the service network</h2>
+      <p>Use your own model provider and key. The browser runtime executes the published agent network, and asks before contacting a third-party agent website.</p>
+      <p id="assistant-status" role="status">Starting the browser runtime…</p>
+      <div id="agent-app">
+        <div data-ns-slot="header"></div>
+        <div class="assistant-panels">
+          <div data-ns-slot="chat"></div>
+          <div data-ns-slot="agents"></div>
+        </div>
+        <div data-ns-slot="settings"></div>
       </div>
     </section>
 
