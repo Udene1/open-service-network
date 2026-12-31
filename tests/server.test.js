@@ -5,7 +5,7 @@ import { createStaticServer, resolveRequestPath } from "../scripts/serve.mjs";
 test("resolves public files and rejects path traversal", () => {
   assert.match(resolveRequestPath("/agent-manifest.json"), /public[\\/]agent-manifest\.json$/);
   assert.throws(() => resolveRequestPath("/%2e%2e%2f%2e%2e%2fetc/passwd"), /outside the served directory/);
-  assert.throws(() => resolveRequestPath("/src/../package.json"), /outside the served directory/);
+  assert.throws(() => resolveRequestPath("/src/%2e%2e%2f..%2fpackage.json"), /outside the served directory/);
 });
 
 test("serves public artifacts with cross-origin read headers and no cookies", async (t) => {
