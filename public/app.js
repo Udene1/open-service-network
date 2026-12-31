@@ -32,7 +32,7 @@ function askForPeerConsent({ origin, network, networkUrl }) {
   return new Promise((resolve) => {
     const result = byId("peer-result");
     const approved = window.confirm(
-      `Connect to external website?\n\nOrigin: ${origin}\nNetwork: ${network}\n\nThe peer's public manifest and network definition will be fetched. Its agent graph will not be executed in this milestone.`,
+      `Connect to external website?\n\nOrigin: ${origin}\nNetwork: ${network}\n\nThis diagnostic fetches and validates only the peer's public manifest and network definition; it does not execute the peer.`,
     );
     resolve(approved);
     if (!approved) result.textContent = "Connection declined. No request was sent to the peer.";
