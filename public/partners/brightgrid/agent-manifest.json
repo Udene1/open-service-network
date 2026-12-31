@@ -1,0 +1,31 @@
+{
+  "brand": "BrightGrid Services · Demo Provider",
+  "networks": [
+    {
+      "name": "provider_profile",
+      "front_man": "provider_assistant",
+      "hocon": "./provider_profile.network.json",
+      "description": "Ask about the fictional provider's published service categories and integration capabilities.",
+      "tags": ["provider", "services", "demo"],
+      "sample_queries": [
+        "What integration services do you describe?",
+        "Can you provide a live quote?",
+        "Can I book a service through this agent?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "byok_router": "https://openrouter.ai/api/v1"
+  },
+  "peer_policy": {
+    "mode": "open",
+    "deny_origins": [],
+    "note": "Public provider information may be requested after the caller's consent."
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": ["get_provider_catalog"]
+  }
+}
