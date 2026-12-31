@@ -27,7 +27,7 @@ The initial demonstration will model a small service marketplace:
 - the visitor sees and approves the external contact before the peer is fetched;
 - the provider network runs in the visitor's browser using the visitor's active inference configuration.
 
-The first iteration includes protocol artifacts, validation, consent-gated peer resolution, and the upstream browser runtime. The runtime is vendored unchanged so the project can execute portable agent graphs instead of inventing a second orchestration engine. The service-provider bridge and a genuinely independent peer deployment are the next milestones.
+The first implementation includes protocol artifacts, a consent-gated peer resolver, the reference browser runtime, and a directory/provider network pair. The provider fixture is deliberately fictional and publishes only synthetic read-only information. The browser runtime is copied from the upstream project without local modifications; project-specific behavior is implemented in the network definitions, manifests, action adapters, and website shell.
 
 ## Repository layout
 
@@ -50,6 +50,9 @@ src/
 tests/
   protocol.test.js
   peer.test.js
+  network.test.js
+  provider.test.js
+  server.test.js
 ```
 
 ## Development
@@ -62,11 +65,18 @@ npm run check
 npm run serve
 ```
 
-Open http://localhost:4173. The assistant can ask for the demo provider network URL; enter `http://localhost:4173/partners/brightgrid/provider_profile` when prompted. BrightGrid is fictional and its catalog is synthetic.
+Run two local origins in separate terminals to exercise cross-origin peer loading:
+
+```sh
+PORT=4173 npm run serve
+PORT=4174 npm run serve
+```
+
+Open http://localhost:4173. The directory is configured to call the fictional provider at `http://localhost:4174/partners/brightgrid/provider_profile`. Both servers serve the same repository files on different origins, which exercises browser CORS and the provider bridge path. BrightGrid is fictional and its catalog is synthetic.
 
 ## Status
 
-Early development. The current milestone establishes and tests the public artifacts and peer-resolution boundary. It is not yet a complete conforming agent runtime.
+Early development. The repository includes a local peer fixture and integration tests for manifests, action registration, CORS headers, peer consent, URL validation, and bounded artifact loading. A full browser-driven model turn and cross-origin bridge handshake still require an end-to-end run with a configured model key.
 
 ## Specification
 
