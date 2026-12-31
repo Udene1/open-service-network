@@ -42,13 +42,13 @@
       <div class="peer-panel">
         <div>
           <p class="eyebrow">CROSS-SITE INTEROPERABILITY</p>
-          <h2>Connect to another agentic website</h2>
-          <p>Enter a published network URL. The peer is not contacted until you approve the origin and requested network.</p>
+          <h2>Inspect a published peer network</h2>
+          <p>Fetch and validate a peer's public manifest and network definition. This diagnostic does not execute the peer; the assistant chat has its own consent and execution flow.</p>
         </div>
         <form id="peer-form">
           <label for="peer-url">Peer network URL</label>
           <input id="peer-url" name="peerUrl" type="url" placeholder="https://provider.example/agents/provider" required>
-          <button type="submit">Review and connect</button>
+          <button type="submit">Inspect peer artifacts</button>
         </form>
         <div id="peer-result" class="peer-result" role="status" aria-live="polite">No peer connected.</div>
       </div>
