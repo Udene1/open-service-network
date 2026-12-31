@@ -17,6 +17,8 @@ test("the directory manifest and portable network agree", async () => {
   assert.equal(links.networks.service_directory[peerUrl], peerUrl);
   assert.equal(network.link_labels[peerUrl], "BrightGrid Services · fictional demo provider");
   assert.deepEqual(network.tools[0].tools, [peerUrl]);
+  assert.equal(manifest.peer_policy.mode, "closed");
+  assert.deepEqual(manifest.allowed_peers, [new URL(peerUrl).origin]);
 });
 
 test("the provider publishes a valid agent network and action bridge", async () => {
