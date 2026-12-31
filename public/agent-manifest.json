@@ -6,7 +6,11 @@
       "front_man": "service_directory_agent",
       "hocon": "./networks/service_directory.json",
       "description": "Helps visitors discover independent service providers and ask their published agents about publicly available services.",
-      "tags": ["services", "discovery", "open-agentic-web"],
+      "tags": [
+        "services",
+        "discovery",
+        "open-agentic-web"
+      ],
       "sample_queries": [
         "Find a service provider that can help with my request.",
         "What can this provider's agent tell me?",
@@ -15,13 +19,15 @@
     }
   ],
   "peer_policy": {
-    "mode": "closed",
-    "allowed_peers": [],
-    "note": "No third-party origin is contacted until the visitor explicitly approves the request."
+    "mode": "open",
+    "note": "Any HTTPS peer network may be proposed by the visitor, but each external origin requires explicit consent before it is contacted."
   },
   "deployment": {
     "mode": "static",
     "browser_execution": true,
     "visitor_controlled_inference": true
+  },
+  "llm_router": {
+    "byok_router": "https://openrouter.ai/api/v1"
   }
 }
