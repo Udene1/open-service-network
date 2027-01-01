@@ -29,6 +29,17 @@ function validateProviderUrl(value) {
   return url;
 }
 
+function bridgeAllowsCaller(source, expectedOrigin) {
+  // The generator emits callerOrigins as a JSON array literal. Parse that exact
+  // declaration rather than accepting an origin anywhere in source text/comments.
+  const match = /\\bcallerOrigins\\s*:\\s*(\\[[^\\]]*\\])/.exec(source);
+  if (!match) return false;
+  let origins;
+  try { origins = JSON.parse(match[1]); } catch { return false; }
+  return Array.isArray(origins) && origins.every((origin) => typeof origin === "string") &&
+    origins.includes(expectedOrigin);
+}
+
 async function readJson(file, label) {
   return parseJsonArtifact(await readFile(file, "utf8"), label);
 }
@@ -58,8 +69,8 @@ export async function registerProvider({ slug, providerUrl, directoryOrigin, pub
   const providerManifest = validateManifest(await readJson(path.join(providerDirectory, "agent-manifest.json"), "Provider manifest"));
   const bridgePath = path.join(providerDirectory, "bridge", "bridge-actions.js");
   const bridgeSource = await readFile(bridgePath, "utf8");
-  if (!bridgeSource.includes(JSON.stringify(directoryOrigin))) {
-    throw new Error(`Provider bridge is not allowlisted for directory origin ${directoryOrigin}; regenerate it with that exact --caller-origin.`);
+  if (!bridgeAllowsCaller(bridgeSource, directoryOrigin)) {
+    throw new Error(`Provider bridge callerOrigins does not include the exact directory origin ${directoryOrigin}; regenerate it with that exact --caller-origin.`);
   }
 
   const directoryManifestPath = path.join(root, "agent-manifest.json");
