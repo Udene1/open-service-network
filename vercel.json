@@ -8,7 +8,7 @@
       "headers": [
         {
           "key": "Access-Control-Allow-Origin",
-          "value": "https://open-service-network-git-deploy-36d3e6-udenes-projects-8089646b.vercel.app"
+          "value": "https://open-service-network-udenes-projects-8089646b.vercel.app"
         },
         {
           "key": "Access-Control-Allow-Methods",
