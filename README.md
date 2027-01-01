@@ -40,7 +40,7 @@ npm run create:provider -- --slug northstar-services --name "Northstar Services"
 
 The generator refuses unsafe slugs, wildcard callers, non-loopback HTTP origins, and existing provider directories. It never overwrites a provider. Review the generated `public/partners/<slug>/PROVIDER.md`, replace the starter catalog with verified public facts, and update the caller directory's `links.json` and `allowed_peers` to the provider's actual HTTPS origin before deployment.
 
-The starter bridge exposes only a read-only catalog action. Do not add writes, personal-data exchange, or broad caller access without a separate security design and review.
+The starter bridge exposes only a read-only catalog action. Do not add writes, personal-data exchange, or broad caller access without a separate security design and review.\n\n## Register a provider in the directory\n\nAfter deploying the generated provider, register its exact public network URL in the directory:\n\n```sh\nnpm run register:provider -- --slug northstar-services --provider-url https://provider.example/partners/northstar-services/provider_profile --directory-origin https://directory.example\n```\n\nRegistration checks that the generated provider bridge trusts the directory origin, then updates the directory network tool reference, provider label, exact `links.json` binding, and closed peer-origin allowlist. It is safe to run more than once for the same provider URL. Review the changes and run `npm run validate:publication` before publishing. It changes local publication files only; it does not deploy anything.
 
 ## Development and verification
 
@@ -70,7 +70,7 @@ Open http://localhost:4173. The directory demo is configured to call the fiction
 - `public/partners/brightgrid/`: fictional provider fixture.
 - `public/runtime/`: vendored reference browser runtime.
 - `src/`: protocol, peer resolution, and publication validation.
-- `scripts/create-provider.mjs`: provider starter generator.
+- `scripts/create-provider.mjs`: provider starter generator.\n- `scripts/register-provider.mjs`: exact-origin provider registration.
 - `scripts/validate-publication.mjs`: publication validator.
 - `tests/`: protocol, peer, server, bridge-policy, publication, and generator tests.
 

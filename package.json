@@ -1,6 +1,6 @@
 {
   "name": "open-service-network",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": false,
   "description": "An open, browser-native network of interoperable agentic websites",
   "type": "module",
@@ -11,7 +11,8 @@
     "serve": "node scripts/serve.mjs",
     "verify": "npm test && npm run check && npm run validate:publication",
     "validate:publication": "node scripts/validate-publication.mjs",
-    "create:provider": "node scripts/create-provider.mjs"
+    "create:provider": "node scripts/create-provider.mjs",
+    "register:provider": "node scripts/register-provider.mjs"
   },
   "license": "MIT"
 }
