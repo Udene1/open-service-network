@@ -74,3 +74,17 @@ test("registration refuses non-HTTPS external origins and mismatched bridge call
     publicDirectory: root,
   }), /not allowlisted for directory origin/);
 });
+
+
+test("does not accept a caller origin mentioned only in a bridge comment", async (t) => {
+  const root = await fixture(t);
+  const bridgePath = path.join(root, "partners/northstar-services/bridge/bridge-actions.js");
+  const source = await readFile(bridgePath, "utf8");
+  await writeFile(bridgePath, source + "\\n// stale example: \\\"https://other-directory.example\\\"\\n");
+  await assert.rejects(registerProvider({
+    slug: "northstar-services",
+    providerUrl: "https://provider.example/partners/northstar-services/provider_profile",
+    directoryOrigin: "https://other-directory.example",
+    publicDirectory: root,
+  }), /callerOrigins does not include the exact directory origin/);
+});
