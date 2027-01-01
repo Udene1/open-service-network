@@ -6,7 +6,9 @@ const isRecord = (value) => value !== null && typeof value === "object" && !Arra
 const isHttpUrl = (value) => {
   try {
     const url = new URL(value);
-    return ["http:", "https:"].includes(url.protocol) && !url.username && !url.password;
+    const local = url.hostname === "localhost" || url.hostname === "127.0.0.1" || url.hostname === "[::1]";
+    return (url.protocol === "https:" || (url.protocol === "http:" && local)) &&
+      !url.username && !url.password;
   } catch { return false; }
 };
 
