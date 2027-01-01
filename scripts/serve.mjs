@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const publicRoot = path.join(root, "public");
+const workerCsp = "default-src 'none'; script-src blob:; connect-src 'none'; worker-src 'none'";
 const types = {
   ".html": "text/html; charset=utf-8",
   ".css": "text/css; charset=utf-8",
@@ -51,6 +52,9 @@ export function createStaticServer() {
     try {
       const file = resolveRequestPath(request.url ?? "/");
       const body = await readFile(file);
+      if (path.basename(file) === "sandbox-worker.js") {
+        response.setHeader("content-security-policy", workerCsp);
+      }
       response.writeHead(200, {
         "content-type": types[path.extname(file)] ?? "application/octet-stream",
         "content-length": body.length,
