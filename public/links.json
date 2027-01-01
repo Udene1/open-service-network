@@ -2,7 +2,7 @@
   "version": 1,
   "networks": {
     "service_directory": {
-      "http://127.0.0.1:4174/partners/brightgrid/provider_profile": "http://127.0.0.1:4174/partners/brightgrid/provider_profile"
+      "https://open-service-network-provider-udenes-projects-8089646b.vercel.app/provider_profile": "https://open-service-network-provider-udenes-projects-8089646b.vercel.app/provider_profile"
     }
   }
 }
