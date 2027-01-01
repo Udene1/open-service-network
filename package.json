@@ -7,9 +7,10 @@
   "engines": { "node": ">=22" },
   "scripts": {
     "test": "node --test",
-    "check": "node --check src/protocol.js && node --check src/peer.js && node --check public/app.js && node --check public/site.js && node --check public/runtime/index.js && node --check public/runtime/engine.js && node --check public/runtime/action-transport.js && node --check public/runtime/action-bridge.js && node --check public/partners/brightgrid/data.js && node --check public/partners/brightgrid/site-actions.js && node --check public/partners/brightgrid/bridge/bridge-actions.js && node --check scripts/serve.mjs && node --check src/publication.js && node --check scripts/validate-publication.mjs && node --check scripts/create-provider.mjs",
+    "check": "node --check src/protocol.js && node --check src/peer.js && node --check public/app.js && node --check public/site.js && node --check public/runtime/index.js && node --check public/runtime/engine.js && node --check public/runtime/action-transport.js && node --check public/runtime/action-bridge.js && node --check public/partners/brightgrid/data.js && node --check public/partners/brightgrid/site-actions.js && node --check public/partners/brightgrid/bridge/bridge-actions.js && node --check scripts/serve.mjs && node --check scripts/build.mjs && node --check src/publication.js && node --check scripts/validate-publication.mjs && node --check scripts/create-provider.mjs",
+    "build": "node scripts/build.mjs",
     "serve": "node scripts/serve.mjs",
-    "verify": "npm test && npm run check && npm run validate:publication",
+    "verify": "npm test && npm run check && npm run validate:publication && npm run build",
     "validate:publication": "node scripts/validate-publication.mjs",
     "create:provider": "node scripts/create-provider.mjs",
     "register:provider": "node scripts/register-provider.mjs"
