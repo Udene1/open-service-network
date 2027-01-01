@@ -211,7 +211,8 @@ export async function serveActionBridge() {
   window.addEventListener("message", event => {
     if (connected || event.source !== peer || event.origin === "null" || event.data?.protocol !== protocol || event.data?.type !== "connect" || event.ports.length !== 1) return;
     connected = true; clearInterval(interval);
-    const allowed = bridgeActionsForCaller(registry, event.origin);
+    const caller = event.origin;
+    const allowed = bridgeActionsForCaller(registry, caller);
     const port = event.ports[0]; const seen = new Set(); let busy = false;
     port.onmessage = async ({ data }) => {
       const id = data?.id;

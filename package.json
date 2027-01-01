@@ -1,18 +1,17 @@
 {
   "name": "open-service-network",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": false,
   "description": "An open, browser-native network of interoperable agentic websites",
   "type": "module",
-  "engines": {
-    "node": ">=22"
-  },
+  "engines": { "node": ">=22" },
   "scripts": {
     "test": "node --test",
-    "check": "node --check src/protocol.js && node --check src/peer.js && node --check public/app.js && node --check public/site.js && node --check public/runtime/index.js && node --check public/runtime/engine.js && node --check public/runtime/action-transport.js && node --check public/runtime/action-bridge.js && node --check public/partners/brightgrid/data.js && node --check public/partners/brightgrid/site-actions.js && node --check public/partners/brightgrid/bridge/bridge-actions.js && node --check scripts/serve.mjs && node --check src/publication.js && node --check scripts/validate-publication.mjs",
+    "check": "node --check src/protocol.js && node --check src/peer.js && node --check public/app.js && node --check public/site.js && node --check public/runtime/index.js && node --check public/runtime/engine.js && node --check public/runtime/action-transport.js && node --check public/runtime/action-bridge.js && node --check public/partners/brightgrid/data.js && node --check public/partners/brightgrid/site-actions.js && node --check public/partners/brightgrid/bridge/bridge-actions.js && node --check scripts/serve.mjs && node --check src/publication.js && node --check scripts/validate-publication.mjs && node --check scripts/create-provider.mjs",
     "serve": "node scripts/serve.mjs",
     "verify": "npm test && npm run check && npm run validate:publication",
-    "validate:publication": "node scripts/validate-publication.mjs"
+    "validate:publication": "node scripts/validate-publication.mjs",
+    "create:provider": "node scripts/create-provider.mjs"
   },
   "license": "MIT"
 }
