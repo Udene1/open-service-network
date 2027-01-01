@@ -1,6 +1,6 @@
 {
   "framework": null,
-  "buildCommand": "npm run verify",
+  "buildCommand": "npm run verify && OSN_DIRECTORY_URL=https://open-service-network-udenes-projects-8089646b.vercel.app OSN_PROVIDER_URL=https://open-service-network-provider-udenes-projects-8089646b.vercel.app npm run smoke:deployment",
   "outputDirectory": "dist",
   "headers": [
     {
