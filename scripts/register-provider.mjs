@@ -1,7 +1,9 @@
-import { readFile, writeFile, rename, rm } from "node:fs/promises";
+import { mkdtemp, readFile, writeFile, rename, rm } from "node:fs/promises";
+import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { validateManifest, validateNetwork, parseJsonArtifact } from "../src/protocol.js";
+import { createProvider } from "./create-provider.mjs";
 
 const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const isRecord = value => value !== null && typeof value === "object" && !Array.isArray(value);
@@ -58,8 +60,29 @@ export async function registerProvider({ slug, providerUrl, directoryOrigin, pub
   const providerManifest = validateManifest(await readJson(path.join(providerDirectory, "agent-manifest.json"), "Provider manifest"));
   const bridgePath = path.join(providerDirectory, "bridge", "bridge-actions.js");
   const bridgeSource = await readFile(bridgePath, "utf8");
-  if (!bridgeSource.includes(JSON.stringify(directoryOrigin))) {
-    throw new Error(`Provider bridge is not allowlisted for directory origin ${directoryOrigin}; regenerate it with that exact --caller-origin.`);
+  // Recreate the generated bridge in a temporary directory and compare the exact
+  // bytes. Never execute the provider's bridge source during registration: comments,
+  // template literals and unused objects must not be able to impersonate config.
+  const temporaryPublicDirectory = await mkdtemp(path.join(os.tmpdir(), "osn-provider-bridge-"));
+  let expectedBridgeSource;
+  try {
+    const generated = await createProvider({
+      slug,
+      name: providerManifest.brand || slug,
+      callerOrigin: directoryOrigin,
+      publicDirectory: temporaryPublicDirectory,
+    });
+    expectedBridgeSource = await readFile(
+      path.join(generated.directory, "bridge", "bridge-actions.js"),
+      "utf8",
+    );
+  } finally {
+    await rm(temporaryPublicDirectory, { recursive: true, force: true });
+  }
+  if (bridgeSource !== expectedBridgeSource) {
+    throw new Error(
+      `Provider bridge does not exactly match generated output for directory origin ${directoryOrigin}; regenerate it with that exact --caller-origin.`,
+    );
   }
 
   const directoryManifestPath = path.join(root, "agent-manifest.json");
