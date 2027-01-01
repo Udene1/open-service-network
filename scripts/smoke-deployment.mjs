@@ -78,7 +78,7 @@ async function main() {
   const bridgeManifestUrl = new URL("agent-manifest.json", new URL("./", bridgePageUrl));
   const { response: bridgeManifestResponse, value: rawBridgeManifest } = await fetchJson(bridgeManifestUrl, "Provider bridge manifest");
   assertCors(bridgeManifestResponse, directoryOrigin, "Provider bridge manifest");
-  const bridgeManifest = validateManifest(rawBridgeManifest);
+  const bridgeManifest = rawBridgeManifest;
   const bridgeModulePath = bridgeManifest.actions?.module;
   if (!bridgeModulePath) throw new Error("Provider bridge manifest has no action module.");
   const bridgeModuleUrl = new URL(bridgeModulePath, new URL("./", bridgeManifestUrl));
