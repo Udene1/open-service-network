@@ -50,7 +50,9 @@ byId("peer-form").addEventListener("submit", async (event) => {
   try {
     const peer = await resolvePeer(input.value.trim(), { consent: askForPeerConsent });
     if (peer.status === "declined") {
-      result.textContent = "Connection declined. No request was sent to the peer.";
+      result.textContent = peer.requestSent
+        ? `Connection declined. The public manifest was already fetched; nothing was requested from ${peer.origin}.`
+        : "Connection declined. No request was sent to the peer.";
       return;
     }
     result.textContent = `Verified ${peer.networkName} from ${peer.origin}. Front agent: ${peer.frontMan}. ${peer.network.tools.length} declared entries loaded. Execution is not enabled yet.`;

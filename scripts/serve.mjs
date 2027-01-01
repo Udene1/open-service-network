@@ -27,6 +27,11 @@ export function resolveRequestPath(urlPath) {
   return file;
 }
 
+// Bridge and peer allowlists use 127.0.0.1; localhost is a different origin.
+export function devServerUrl(port) {
+  return `http://127.0.0.1:${port}`;
+}
+
 export function createStaticServer() {
   return http.createServer(async (request, response) => {
     response.setHeader("x-content-type-options", "nosniff");
@@ -68,6 +73,6 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const port = Number(process.env.PORT ?? 4173);
   const server = createStaticServer();
   server.listen(port, "127.0.0.1", () => {
-    process.stdout.write(`Open Service Network: http://localhost:${port}\n`);
+    process.stdout.write(`Open Service Network: ${devServerUrl(port)}\n`);
   });
 }

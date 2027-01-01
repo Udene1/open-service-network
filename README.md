@@ -61,7 +61,7 @@ PORT=4173 npm run serve
 PORT=4174 npm run serve
 ```
 
-Open http://localhost:4173. The directory demo is configured to call the fictional provider at http://127.0.0.1:4174/partners/brightgrid/provider_profile. Both servers serve the same repository files on different origins, exercising browser CORS and the provider bridge path.
+Open http://127.0.0.1:4173. The directory demo is configured to call the fictional provider at http://127.0.0.1:4174/partners/brightgrid/provider_profile. Both servers serve the same repository files on different origins, exercising browser CORS and the provider bridge path.
 
 ## Repository layout
 
