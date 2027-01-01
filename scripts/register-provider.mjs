@@ -32,7 +32,7 @@ function validateProviderUrl(value) {
 function bridgeAllowsCaller(source, expectedOrigin) {
   // The generator emits callerOrigins as a JSON array literal. Parse that exact
   // declaration rather than accepting an origin anywhere in source text/comments.
-  const match = /\bcallerOrigins\s*:\s*(\[[^\]]*\])/.exec(source);
+  const match = /(?:^|\n)\s*callerOrigins\s*:\s*(\[[^\]]*\])/.exec(source);
   if (!match) return false;
   let origins;
   try { origins = JSON.parse(match[1]); } catch { return false; }
