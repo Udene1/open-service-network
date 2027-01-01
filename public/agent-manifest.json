@@ -21,7 +21,7 @@
   "peer_policy": {
     "mode": "closed",
     "deny_origins": [],
-    "note": "Only the configured demo provider origin is eligible for peer calls. The visitor must still approve each remote agent call."
+    "note": "Only the independently deployed fictional demo provider origin is eligible for peer calls. Visitors must still approve each remote agent call."
   },
   "deployment": {
     "mode": "static",
@@ -32,7 +32,7 @@
     "byok_router": "https://openrouter.ai/api/v1"
   },
   "allowed_peers": [
-    "http://127.0.0.1:4174"
+    "https://open-service-network-provider-udenes-projects-8089646b.vercel.app"
   ],
   "linking": {
     "protocol": "nsdeploy-link/v1",
