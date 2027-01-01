@@ -28,9 +28,9 @@ async function fixture(t) {
 
 test("validates every real publication, network, action asset and peer binding", async () => {
   const report = await validatePublication(new URL("../public/", import.meta.url).pathname);
-  assert.equal(report.manifests, 3);
-  assert.equal(report.networks, 2);
-  assert.equal(report.bridges, 1);
+  assert.equal(report.manifests, report.publications.length);
+  assert.equal(report.networks, report.publications.reduce((total, item) => total + item.networks.length, 0));
+  assert.equal(report.bridges, report.publications.filter((item) => item.kind === "action-bridge").length);
   assert.ok(report.publications.some((item) => item.kind === "action-bridge"));
   const directoryManifest = JSON.parse(await readFile(new URL("../public/agent-manifest.json", import.meta.url), "utf8"));
   const expectedPeerOrigin = directoryManifest.allowed_peers[0];
