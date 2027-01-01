@@ -76,18 +76,20 @@ test("registration refuses non-HTTPS external origins and mismatched bridge call
 });
 
 
+
 test("rejects caller-origin spoofs in comments, template literals and unused objects", async (t) => {
   const root = await fixture(t);
   const bridgePath = path.join(root, "partners/northstar-services/bridge/bridge-actions.js");
   const original = await readFile(bridgePath, "utf8");
-  const withoutCallerOrigins = original.replace(/^\\s*callerOrigins\\s*:\\s*\\[[^\\]]*\\],?\\s*$/m, "");
+  const withoutCallerOrigins = original.replace(/^\s*callerOrigins\s*:\s*\[[^\]]*\],?\s*$/m, "");
   assert.notEqual(withoutCallerOrigins, original, "fixture must contain the generated callerOrigins declaration");
 
   const spoof = "https://attacker.example";
+  const tick = String.fromCharCode(96);
   const payloads = [
-    `/*\\ncallerOrigins: [${JSON.stringify(spoof)}],\\n*/\\n`,
-    `const example = \`\\ncallerOrigins: [${JSON.stringify(spoof)}],\\n\`;\\n`,
-    `const example = {\\n  callerOrigins: [${JSON.stringify(spoof)}],\\n};\\n`,
+    "/*\ncallerOrigins: [" + JSON.stringify(spoof) + "],\n*/\n",
+    "const example = " + tick + "\ncallerOrigins: [" + JSON.stringify(spoof) + "],\n" + tick + ";\n",
+    "const example = {\n  callerOrigins: [" + JSON.stringify(spoof) + "],\n};\n",
   ];
 
   for (const payload of payloads) {
