@@ -1,6 +1,6 @@
 {
   "framework": null,
-  "buildCommand": "npm run build:provider",
+  "buildCommand": "npm run verify",
   "outputDirectory": "dist-provider",
   "headers": [
     {
