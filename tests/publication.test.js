@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtemp, mkdir, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { validatePublication } from "../src/publication.js";
@@ -32,7 +32,9 @@ test("validates every real publication, network, action asset and peer binding",
   assert.equal(report.networks, 2);
   assert.equal(report.bridges, 1);
   assert.ok(report.publications.some((item) => item.kind === "action-bridge"));
-  assert.ok(report.publications.some((item) => item.networks.some((network) => network.peerOrigins.includes("http://127.0.0.1:4174"))));
+  const directoryManifest = JSON.parse(await readFile(new URL("../public/agent-manifest.json", import.meta.url), "utf8"));
+  const expectedPeerOrigin = directoryManifest.allowed_peers[0];
+  assert.ok(report.publications.some((item) => item.networks.some((network) => network.peerOrigins.includes(expectedPeerOrigin))));
 });
 
 test("rejects a remote reference without an exact links.json binding", async (t) => {
