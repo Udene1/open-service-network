@@ -75,7 +75,7 @@ async function main() {
   if (!bridgePageResponse.ok) throw new Error(`Provider action bridge returned HTTP ${bridgePageResponse.status}.`);
   assertCors(bridgePageResponse, directoryOrigin, "Provider action bridge");
   const bridgeHtml = await bridgePageResponse.text();
-  const scriptMatch = /<script\\b[^>]*\\bsrc=["']([^"']+)["']/i.exec(bridgeHtml);
+  const scriptMatch = /<script\b[^>]*\bsrc=["']([^"']+)["']/i.exec(bridgeHtml);
   if (!scriptMatch) throw new Error("Provider action bridge has no runtime script.");
   const bridgeRuntimeUrl = new URL(scriptMatch[1], bridgePageUrl);
   if (bridgeRuntimeUrl.origin !== providerOrigin) throw new Error("Provider action bridge runtime must stay on the provider origin.");
