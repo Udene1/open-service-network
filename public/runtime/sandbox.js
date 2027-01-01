@@ -6,6 +6,26 @@
 
 import { trustedScriptUrl } from "./trusted-types.js";
 
+export function resolveSameOriginWorkerUrl(workerUrl, pageUrl = globalThis.location?.href) {
+  if (typeof pageUrl !== "string" || !pageUrl) {
+    throw new TypeError("A page URL is required to validate the sandbox worker origin");
+  }
+  let page;
+  let worker;
+  try {
+    page = new URL(pageUrl);
+    worker = new URL(workerUrl, page);
+  } catch {
+    throw new TypeError("Sandbox worker URL must be a valid URL");
+  }
+  if (!["http:", "https:"].includes(page.protocol) ||
+      !["http:", "https:"].includes(worker.protocol) ||
+      worker.origin !== page.origin || worker.username || worker.password) {
+    throw new TypeError("Sandbox worker must be served from the page's exact origin");
+  }
+  return worker.href;
+}
+
 export class ToolSandbox {
   constructor({ workerUrl, trace }) {
     this.workerUrl = workerUrl;
@@ -35,7 +55,8 @@ export class ToolSandbox {
 
   _ensure() {
     if (this.worker) return;
-    this.worker = new Worker(trustedScriptUrl(this.workerUrl), { type: "module" });
+    const workerUrl = resolveSameOriginWorkerUrl(this.workerUrl);
+    this.worker = new Worker(trustedScriptUrl(workerUrl), { type: "module" });
     this.worker.onmessage = (e) => {
       const { id, kind, ok, result, slyData, error, progress, message } = e.data;
       const p = this.pending.get(id);
