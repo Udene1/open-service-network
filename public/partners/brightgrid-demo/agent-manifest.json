@@ -1,0 +1,35 @@
+{
+  "brand": "BrightGrid Services Demo",
+  "networks": [
+    {
+      "name": "provider_profile",
+      "front_man": "provider_assistant",
+      "hocon": "./provider_profile.network.json",
+      "description": "Ask BrightGrid Services Demo about its published service categories and capabilities.",
+      "tags": [
+        "provider",
+        "services"
+      ],
+      "sample_queries": [
+        "What services do you publish?",
+        "Do you publish pricing or availability?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "byok_router": "https://openrouter.ai/api/v1"
+  },
+  "peer_policy": {
+    "mode": "open",
+    "deny_origins": [],
+    "note": "The public provider network can be contacted by visitors using their own model configuration."
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_provider_catalog"
+    ]
+  }
+}
