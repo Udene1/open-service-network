@@ -81,7 +81,7 @@ export async function resolvePeer(networkUrl, {
     purpose: "Load a public agent manifest and network definition",
   });
   if (approved !== true) {
-    return { status: "declined", network: target.name, origin: targetOrigin };
+    return { status: "declined", network: target.name, origin: targetOrigin, requestSent: false };
   }
 
   const requestOptions = {
@@ -114,7 +114,7 @@ export async function resolvePeer(networkUrl, {
       purpose: "Fetch the network definition published by the peer manifest",
     });
     if (artifactApproved !== true) {
-      return { status: "declined", network: target.name, origin: artifactOrigin };
+      return { status: "declined", network: target.name, origin: artifactOrigin, requestSent: true };
     }
   }
   const networkResponse = await fetchImpl(artifactUrl, requestOptions);
