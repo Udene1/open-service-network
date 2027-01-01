@@ -15,7 +15,7 @@ test("the directory manifest and portable network agree", async () => {
   const peerUrl = network.tools[0].tools[0];
   const links = await readJson("../public/links.json");
   assert.equal(links.networks.service_directory[peerUrl], peerUrl);
-  assert.equal(network.link_labels[peerUrl], "BrightGrid Services · fictional demo provider");
+  assert.equal(network.link_labels[peerUrl], "BrightGrid Services Demo · fictional provider");
   assert.deepEqual(network.tools[0].tools, [peerUrl]);
   assert.equal(manifest.peer_policy.mode, "closed");
   assert.deepEqual(manifest.allowed_peers, [new URL(peerUrl).origin]);
