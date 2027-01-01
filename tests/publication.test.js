@@ -92,3 +92,33 @@ test("rejects URL-encoded traversal in a published asset path", async (t) => {
   });
   await assert.rejects(validatePublication(root), /escapes its publishing directory/);
 });
+
+
+test("rejects remote HTTP peer bindings while preserving loopback development", async (t) => {
+  const root = await fixture(t);
+  await writeJson(path.join(root, "links.json"), {
+    version: 1, networks: { directory: {
+      "http://provider.example/network": "https://provider.example/network",
+    } },
+  });
+  await assert.rejects(validatePublication(root), /non-HTTP peer binding/);
+});
+
+test("rejects remote HTTP artifact targets in links.json", async (t) => {
+  const root = await fixture(t);
+  await writeJson(path.join(root, "links.json"), {
+    version: 1, networks: { directory: {
+      "https://provider.example/network": "http://provider-edge.example/network",
+    } },
+  });
+  await assert.rejects(validatePublication(root), /non-HTTP peer binding/);
+});
+
+test("rejects remote HTTP origins in allowed_peers", async (t) => {
+  const root = await fixture(t);
+  await writeJson(path.join(root, "agent-manifest.json"), {
+    networks: [{ name: "directory", front_man: "directory_agent", hocon: "./networks/directory.json" }],
+    peer_policy: { mode: "closed" }, allowed_peers: ["http://provider.example"],
+  });
+  await assert.rejects(validatePublication(root), /allowed_peers contains an invalid origin/);
+});
