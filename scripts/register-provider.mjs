@@ -2,6 +2,7 @@ import { readFile, writeFile, rename, rm } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { validateManifest, validateNetwork, parseJsonArtifact } from "../src/protocol.js";
+import { bridgeActionsSource } from "./create-provider.mjs";
 
 const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const isRecord = value => value !== null && typeof value === "object" && !Array.isArray(value);
@@ -29,15 +30,15 @@ function validateProviderUrl(value) {
   return url;
 }
 
+// The bridge file is never executed or pattern-searched for an origin. It must be
+// byte-for-byte what the generator emits for its name, description and origins.
 function bridgeAllowsCaller(source, expectedOrigin) {
-  // The generator emits callerOrigins as a JSON array literal. Parse that exact
-  // declaration rather than accepting an origin anywhere in source text/comments.
-  const match = /(?:^|\n)\s*callerOrigins\s*:\s*(\[[^\]]*\])/.exec(source);
-  if (!match) return false;
-  let origins;
-  try { origins = JSON.parse(match[1]); } catch { return false; }
-  return Array.isArray(origins) && origins.every((origin) => typeof origin === "string") &&
-    origins.includes(expectedOrigin);
+  const text = source.replace(/\r\n/g, "\n");
+  try {
+    const [name, description, origins] = [/^ {4}name: (".*"),$/m, /^ {4}description: (".*"),$/m, /^ {4}callerOrigins: (\[.*\]),$/m]
+      .map((pattern) => JSON.parse(pattern.exec(text)[1]));
+    return bridgeActionsSource(name, description, origins) === text && origins.includes(expectedOrigin);
+  } catch { return false; }
 }
 
 async function readJson(file, label) {
@@ -70,7 +71,7 @@ export async function registerProvider({ slug, providerUrl, directoryOrigin, pub
   const bridgePath = path.join(providerDirectory, "bridge", "bridge-actions.js");
   const bridgeSource = await readFile(bridgePath, "utf8");
   if (!bridgeAllowsCaller(bridgeSource, directoryOrigin)) {
-    throw new Error(`Provider bridge callerOrigins does not include the exact directory origin ${directoryOrigin}; regenerate it with that exact --caller-origin.`);
+    throw new Error(`Provider bridge callerOrigins does not include the exact directory origin ${directoryOrigin}; it must be the unmodified generated file. Regenerate it with that exact --caller-origin.`);
   }
 
   const directoryManifestPath = path.join(root, "agent-manifest.json");

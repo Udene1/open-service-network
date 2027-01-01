@@ -72,7 +72,7 @@ test("registration refuses non-HTTPS external origins and mismatched bridge call
     providerUrl: "https://other.example/partners/northstar-services/provider_profile",
     directoryOrigin: "https://other-directory.example",
     publicDirectory: root,
-  }), /not allowlisted for directory origin/);
+  }), /callerOrigins does not include the exact directory origin/);
 });
 
 
@@ -88,3 +88,26 @@ test("does not accept a caller origin mentioned only in a bridge comment", async
     publicDirectory: root,
   }), /callerOrigins does not include the exact directory origin/);
 });
+
+const EVIL = "https://other-directory.example";
+const decl = `\n    callerOrigins: ["${EVIL}"],\n`;
+const spoofs = {
+  "block comment": (s) => `/*${decl}*/\n${s}`,
+  "template literal": (s) => `const doc = \`${decl}\`;\n${s}`,
+  "unused object": (s) => `const unused = {${decl}};\n${s}`,
+  "later override": (s) => s.replace(/callerOrigins: .*,/, `callerOrigins: ["${EVIL}"],\n    ["caller" + "Origins"]: [],`),
+  "unterminated source": (s) => `${s}/*${decl}`,
+};
+for (const [label, spoof] of Object.entries(spoofs)) {
+  test(`refuses a spoofed callerOrigins: ${label}`, async (t) => {
+    const root = await fixture(t);
+    const file = path.join(root, "partners/northstar-services/bridge/bridge-actions.js");
+    await writeFile(file, spoof(await readFile(file, "utf8")));
+    await assert.rejects(registerProvider({
+      slug: "northstar-services",
+      providerUrl: "https://provider.example/partners/northstar-services/provider_profile",
+      directoryOrigin: EVIL,
+      publicDirectory: root,
+    }), /callerOrigins does not include/);
+  });
+}

@@ -51,6 +51,10 @@ export function createStaticServer() {
     try {
       const file = resolveRequestPath(request.url ?? "/");
       const body = await readFile(file);
+      // sandbox-worker.js refuses to run coded tools without this policy.
+      if (new URL(request.url, "http://127.0.0.1").pathname === "/runtime/sandbox-worker.js") {
+        response.setHeader("content-security-policy", "default-src 'none'; script-src blob:; connect-src 'none'; worker-src 'none'");
+      }
       response.writeHead(200, {
         "content-type": types[path.extname(file)] ?? "application/octet-stream",
         "content-length": body.length,
