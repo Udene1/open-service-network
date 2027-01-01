@@ -15,7 +15,7 @@ test("provider generator creates a complete, validated read-only publication", a
     callerOrigin: "https://directory.example",
     publicDirectory: root,
   });
-  assert.equal(result.files.length, 9);
+  assert.equal(result.files.length, 10);
   const bridge = await readFile(path.join(result.directory, "bridge/bridge-actions.js"), "utf8");
   assert.match(bridge, /callerOrigins: \["https:\/\/directory\.example"\]/);
   assert.doesNotMatch(bridge, /callerOrigins: \["\*"\]/);
