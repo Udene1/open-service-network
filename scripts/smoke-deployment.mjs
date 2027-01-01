@@ -74,6 +74,14 @@ async function main() {
   const bridgePageResponse = await fetch(bridgePageUrl, { redirect: "error", credentials: "omit", cache: "no-store" });
   if (!bridgePageResponse.ok) throw new Error(`Provider action bridge returned HTTP ${bridgePageResponse.status}.`);
   assertCors(bridgePageResponse, directoryOrigin, "Provider action bridge");
+  const bridgeHtml = await bridgePageResponse.text();
+  const scriptMatch = /<script\\b[^>]*\\bsrc=["']([^"']+)["']/i.exec(bridgeHtml);
+  if (!scriptMatch) throw new Error("Provider action bridge has no runtime script.");
+  const bridgeRuntimeUrl = new URL(scriptMatch[1], bridgePageUrl);
+  if (bridgeRuntimeUrl.origin !== providerOrigin) throw new Error("Provider action bridge runtime must stay on the provider origin.");
+  const bridgeRuntimeResponse = await fetch(bridgeRuntimeUrl, { redirect: "error", credentials: "omit", cache: "no-store" });
+  if (!bridgeRuntimeResponse.ok) throw new Error(`Provider action bridge runtime returned HTTP ${bridgeRuntimeResponse.status}.`);
+  assertCors(bridgeRuntimeResponse, directoryOrigin, "Provider action bridge runtime");
 
   const bridgeManifestUrl = new URL("agent-manifest.json", new URL("./", bridgePageUrl));
   const { response: bridgeManifestResponse, value: rawBridgeManifest } = await fetchJson(bridgeManifestUrl, "Provider bridge manifest");
