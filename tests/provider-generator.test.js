@@ -27,7 +27,7 @@ test("provider generator creates a complete, validated read-only publication", a
 
 test("provider generator refuses unsafe slugs and wildcard or non-loopback HTTP callers", () => {
   assert.throws(() => validateProviderInput({ slug: "../escape", name: "Example", callerOrigin: "https://directory.example" }), /kebab-case/);
-  assert.throws(() => validateProviderInput({ slug: "example", name: "Example", callerOrigin: "*" }), /exact caller origin/);
+  assert.throws(() => validateProviderInput({ slug: "example", name: "Example", callerOrigin: "*" }), /valid HTTP\(S\) origin/);
   assert.throws(() => validateProviderInput({ slug: "example", name: "Example", callerOrigin: "http://directory.example" }), /exact HTTPS origin/);
   assert.throws(() => validateProviderInput({ slug: "example", name: "Example", callerOrigin: "https://directory.example/path" }), /exact HTTPS origin/);
 });
@@ -39,4 +39,18 @@ test("provider generator never overwrites an existing provider", async (t) => {
   await assert.rejects(createProvider({ slug: "northstar", name: "Replacement", callerOrigin: "https://directory.example", publicDirectory: root }), /already exists/);
   const manifest = JSON.parse(await readFile(path.join(root, "partners/northstar/agent-manifest.json"), "utf8"));
   assert.equal(manifest.brand, "Northstar");
+});
+
+test("provider names are HTML-escaped in generated pages", async (t) => {
+  const root = await mkdtemp(path.join(os.tmpdir(), "osn-provider-html-"));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const result = await createProvider({
+    slug: "safe-provider",
+    name: '<img src=x onerror="alert(1)">',
+    callerOrigin: "https://directory.example",
+    publicDirectory: root,
+  });
+  const html = await readFile(path.join(result.directory, "index.html"), "utf8");
+  assert.match(html, /&lt;img src=x onerror=&quot;alert\(1\)&quot;&gt;/);
+  assert.doesNotMatch(html, /<img src=x/);
 });
