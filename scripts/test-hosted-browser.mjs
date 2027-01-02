@@ -1,5 +1,5 @@
-import assert from "node:assert/strict";
 import { createServer } from "node:http";
+import { mkdir } from "node:fs/promises";
 import { chromium } from "playwright";
 
 const DIRECTORY_URL = process.env.OSN_DIRECTORY_URL || "https://open-service-network-udenes-projects-8089646b.vercel.app";
@@ -122,6 +122,7 @@ async function main() {
 
     assert(consoleErrors.length === 0, `Browser console errors: ${consoleErrors.join(" | ")}`);
     evidence.checks.push({ name: "browser-console", errors: consoleErrors.length });
+    await mkdir("artifacts", { recursive: true });
     await page.screenshot({ path: "artifacts/osn-hosted-browser-proof.png", fullPage: true });
     console.log(JSON.stringify({ status: "PASS", ...evidence }, null, 2));
   } finally {
