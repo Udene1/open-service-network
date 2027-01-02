@@ -1,0 +1,75 @@
+
+> open-service-network@0.3.0 test:hosted-browser
+> node scripts/test-hosted-browser.mjs
+
+{
+  "status": "PASS",
+  "directory": "https://open-service-network-udenes-projects-8089646b.vercel.app",
+  "provider": "https://open-service-network-provider-udenes-projects-8089646b.vercel.app",
+  "checks": [
+    {
+      "name": "decline-before-contact",
+      "status": "declined",
+      "fetches": 0
+    },
+    {
+      "name": "consented-peer-resolution",
+      "status": "resolved",
+      "networkName": "provider_profile",
+      "frontMan": "provider_assistant",
+      "providerOrigin": "https://open-service-network-provider-udenes-projects-8089646b.vercel.app",
+      "promptCount": 1,
+      "description": "Answers questions about BrightGrid Services Demo's published service catalog."
+    },
+    {
+      "name": "cross-origin-message-channel-catalog",
+      "actionName": "get_provider_catalog",
+      "effect": "read",
+      "result": {
+        "provider": {
+          "id": "brightgrid-demo",
+          "name": "BrightGrid Services Demo"
+        },
+        "services": [
+          {
+            "id": "payment-integration",
+            "name": "Payment integration",
+            "description": "Demonstration capability for connecting checkout flows to payment APIs.",
+            "availability": "Not checked",
+            "pricing": "Not published"
+          },
+          {
+            "id": "backend-api",
+            "name": "Backend API development",
+            "description": "Demonstration capability for API design and third-party service integration.",
+            "availability": "Not checked",
+            "pricing": "Not published"
+          },
+          {
+            "id": "systems-integration",
+            "name": "Systems integration",
+            "description": "Demonstration capability for connecting business software through documented interfaces.",
+            "availability": "Not checked",
+            "pricing": "Not published"
+          }
+        ],
+        "constraints": {
+          "serviceArea": "Not published",
+          "deliveryTimes": "Not published",
+          "qualifications": "Not verified",
+          "customerReviews": "Not available",
+          "booking": "Not supported",
+          "payment": "Not supported"
+        }
+      }
+    },
+    {
+      "name": "untrusted-origin-rejected",
+      "exposedActions": 0
+    },
+    {
+      "name": "browser-console",
+      "errors": 0
+    }
+  ]
+}

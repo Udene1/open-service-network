@@ -1,6 +1,7 @@
 import { createServer } from "node:http";
 import { mkdir } from "node:fs/promises";
 import { chromium } from "playwright";
+import { publishedOfferings } from "./provider-offerings.mjs";
 
 const DIRECTORY_URL = process.env.OSN_DIRECTORY_URL || "https://open-service-network-udenes-projects-8089646b.vercel.app";
 const PROVIDER_URL = process.env.OSN_PROVIDER_URL || "https://open-service-network-provider-udenes-projects-8089646b.vercel.app";
@@ -91,7 +92,7 @@ async function main() {
     }, { bridgeUrl: BRIDGE_URL });
     assert(bridgeResult.actionName === "get_provider_catalog", "Unexpected remote action.");
     assert(bridgeResult.result?.provider?.id === "brightgrid-demo", "Bridge returned unexpected provider data.");
-    assert(Array.isArray(bridgeResult.result?.capabilities) && bridgeResult.result.capabilities.length >= 1, "Provider capabilities missing.");
+    assert(publishedOfferings(bridgeResult.result).length >= 1, "Provider services or capabilities missing.");
     evidence.checks.push({ name: "cross-origin-message-channel-catalog", ...bridgeResult });
 
     const unrelatedServer = createServer((_request, response) => {
