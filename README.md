@@ -29,7 +29,7 @@ BrightGrid Services Demo is fictional and its catalog is synthetic. It exposes p
 
 The directory publishes a peer reference to the provider's network definition. The provider separately publishes its own manifest, network definition, catalog action, and cross-origin action bridge. The browser must obtain peer consent and then communicate with the provider through the declared bridge. The directory does not proxy provider actions.
 
-These are public staging deployments, not a production launch. The browser-driven model conversation and cross-origin MessageChannel handshake against the actual hosted origins remain an explicit release gate.
+These are public staging deployments, not a production launch. The hosted browser proof has now passed against both deployed origins: consent decline made zero provider fetches, consented resolution loaded the provider network, the cross-origin MessageChannel returned the provider catalog, an unrelated origin received zero actions, and the browser console reported zero errors. The machine-readable evidence, execution log, and screenshot are committed under `artifacts/`. A full natural-language model turn using a visitor-configured model key remains a separate release gate.
 
 ## Create an independent provider
 
@@ -119,9 +119,9 @@ Run `npm run validate:publication` before publishing. The validator walks `publi
 
 ## Status and remaining verification
 
-Automated verification currently covers protocol artifacts, peer consent and URL validation, bounded artifact loading, local HTTP/CORS behavior, bridge caller-origin filtering, publication validation, provider generation, static builds, and a hosted HTTP smoke test.
+Automated verification covers protocol artifacts, peer consent and URL validation, bounded artifact loading, local HTTP/CORS behavior, bridge caller-origin filtering, publication validation, provider generation, static builds, a hosted HTTP smoke test, and the hosted Chromium proof against the actual Vercel staging origins.
 
-A full browser-driven model turn and cross-origin MessageChannel handshake against the actual hosted Vercel origins still need to pass with a configured model key. Passing Node tests and HTTP smoke tests is not proof that the complete browser conversation works.
+The remaining end-to-end release gate is a natural-language model turn using a visitor-configured model key. The hosted browser proof establishes the browser runtime's peer-resolution and action-bridge path; it does not claim to prove model quality or a complete AI conversation.
 
 ## Specification
 
