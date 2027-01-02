@@ -6,7 +6,7 @@ export function registerActions(actions) {
     description: "Read BrightGrid's published demo service categories, integration capabilities and explicit limitations. This is public synthetic demonstration data, not a real quote or availability check.",
     effect: "read",
     availability: "bridge",
-    callerOrigins: ["http://127.0.0.1:4173"],
+    callerOrigins: ["https://open-service-network-udenes-projects-8089646b.vercel.app"],
     inputSchema: {
       type: "object",
       properties: {},
