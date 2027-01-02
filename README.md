@@ -130,3 +130,17 @@ See the [Open Agentic Web MVP specification](https://github.com/cognizant-ai-lab
 ## Third-party runtime
 
 The browser runtime under `public/runtime/` is vendored from the Open Agentic Web project's `skills/agentify-website/runtime/` directory. Its upstream README identifies the Apache-2.0 license and upstream source commit. The corresponding license is included at `public/runtime/LICENSE.txt`.
+
+
+## Hosted browser proof
+
+Install the Playwright Chromium browser once, then run the browser proof against the public staging deployments:
+
+```sh
+npx playwright install chromium
+npm run test:hosted-browser
+```
+
+The script verifies that declining peer consent causes zero provider fetches, accepting consent resolves the published provider network, the directory origin completes the real cross-origin MessageChannel handshake and reads the provider catalog, and an unrelated loopback origin receives no exposed actions. It writes a screenshot to `artifacts/osn-hosted-browser-proof.png` and prints machine-readable JSON evidence. Override `OSN_DIRECTORY_URL` and `OSN_PROVIDER_URL` to test other deployments.
+
+This is a technical integration proof, not a model-quality test. A separate manual conversation with a visitor-controlled OpenRouter key is still required to prove the complete natural-language model turn.
