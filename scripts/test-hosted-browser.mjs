@@ -22,6 +22,21 @@ async function main() {
 
   try {
     await page.goto(DIRECTORY_URL, { waitUntil: "networkidle", timeout: 45000 });
+    await page.waitForFunction(
+      () => window.__nsweb?.engine?.top?.network?.name === "service_directory",
+      null,
+      { timeout: 30000 },
+    );
+    const runtime = await page.evaluate(() => ({
+      networkName: window.__nsweb.engine.top.network.name,
+      frontMan: window.__nsweb.engine.top.network.findFrontMan(),
+      status: document.querySelector("#assistant-status")?.textContent || "",
+    }));
+    assert(runtime.networkName === "service_directory", "Hosted assistant did not load the published directory network.");
+    assert(runtime.frontMan === "service_directory_agent", "Hosted assistant loaded an unexpected front agent.");
+    assert(/Runtime ready|Agent network ready/.test(runtime.status), "Hosted assistant did not report runtime readiness.");
+    evidence.checks.push({ name: "hosted-assistant-runtime", ...runtime });
+
     const declined = await page.evaluate(async ({ providerNetwork }) => {
       const { resolvePeer } = await import("/src/peer.js");
       let fetches = 0;
