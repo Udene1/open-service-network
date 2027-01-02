@@ -16,7 +16,11 @@
     "validate:publication": "node scripts/validate-publication.mjs",
     "create:provider": "node scripts/create-provider.mjs",
     "register:provider": "node scripts/register-provider.mjs",
-    "smoke:deployment": "node scripts/smoke-deployment.mjs"
+    "smoke:deployment": "node scripts/smoke-deployment.mjs",
+    "test:hosted-browser": "node scripts/test-hosted-browser.mjs"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "devDependencies": {
+    "playwright": "^1.57.0"
+  }
 }
