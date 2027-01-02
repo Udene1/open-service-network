@@ -18,15 +18,22 @@ Core principles:
 - **Bounded execution:** impose limits on peer depth, calls, steps, concurrency, and elapsed time.
 - **Honest outcomes:** never turn a timeout into a claim that a business operation succeeded.
 
-## First demonstration
+## Current demonstration
 
-The initial demonstration models a service directory and independent provider network. BrightGrid is fictional and its catalog is synthetic. It exposes only public read-only information; no real bookings, pricing, payments, or service requests are available.
+The first hosted demonstration has two independently deployed origins:
 
-The browser runtime is vendored from the upstream Open Agentic Web project. Project-specific behavior lives in the network definitions, manifests, action adapters, and website shell.
+- **Directory:** https://open-service-network-udenes-projects-8089646b.vercel.app
+- **BrightGrid Services Demo provider:** https://open-service-network-provider-udenes-projects-8089646b.vercel.app
+
+BrightGrid Services Demo is fictional and its catalog is synthetic. It exposes public read-only demonstration data only. It is not a real business and does not accept bookings, payments, or service requests. Do not use its sample catalog as a source of real-world prices or availability.
+
+The directory publishes a peer reference to the provider's network definition. The provider separately publishes its own manifest, network definition, catalog action, and cross-origin action bridge. The browser must obtain peer consent and then communicate with the provider through the declared bridge. The directory does not proxy provider actions.
+
+These are public staging deployments, not a production launch. The browser-driven model conversation and cross-origin MessageChannel handshake against the actual hosted origins remain an explicit release gate.
 
 ## Create an independent provider
 
-The repository now includes a provider starter generator. It creates a complete provider publication with a network manifest, portable network definition, read-only catalog action, cross-origin bridge, exact caller-origin allowlist, and setup guide.
+The repository includes a provider starter generator. It creates a provider publication with a network manifest, portable network definition, read-only catalog action, cross-origin bridge, exact caller-origin allowlist, and setup guide.
 
 ```sh
 npm run create:provider -- --slug northstar-services --name "Northstar Services" --caller-origin https://directory.example
@@ -38,9 +45,19 @@ For local development, an exact loopback origin is accepted:
 npm run create:provider -- --slug northstar-services --name "Northstar Services" --caller-origin http://127.0.0.1:4173
 ```
 
-The generator refuses unsafe slugs, wildcard callers, non-loopback HTTP origins, and existing provider directories. It never overwrites a provider. Review the generated `public/partners/<slug>/PROVIDER.md`, replace the starter catalog with verified public facts, and update the caller directory's `links.json` and `allowed_peers` to the provider's actual HTTPS origin before deployment.
+The generator refuses unsafe slugs, wildcard callers, non-loopback HTTP origins, and existing provider directories. It never overwrites a provider. Review the generated `public/partners/<slug>/PROVIDER.md`, replace the starter catalog with verified public facts, and use the actual directory HTTPS origin as the caller origin before publishing.
 
-The starter bridge exposes only a read-only catalog action. Do not add writes, personal-data exchange, or broad caller access without a separate security design and review.\n\n## Register a provider in the directory\n\nAfter deploying the generated provider, register its exact public network URL in the directory:\n\n```sh\nnpm run register:provider -- --slug northstar-services --provider-url https://provider.example/partners/northstar-services/provider_profile --directory-origin https://directory.example\n```\n\nRegistration checks that the generated provider bridge trusts the directory origin, then updates the directory network tool reference, provider label, exact `links.json` binding, and closed peer-origin allowlist. It is safe to run more than once for the same provider URL. Review the changes and run `npm run validate:publication` before publishing. It changes local publication files only; it does not deploy anything.
+The starter bridge exposes only a read-only catalog action. Do not add writes, personal-data exchange, or broad caller access without a separate security design and review.
+
+## Register a provider in the directory
+
+After deploying the generated provider, register its exact public network URL in the directory:
+
+```sh
+npm run register:provider -- --slug northstar-services --provider-url https://provider.example/partners/northstar-services/provider_profile --directory-origin https://directory.example
+```
+
+Registration checks that the generated provider bridge trusts the directory origin, then updates the directory network tool reference, provider label, exact `links.json` binding, and closed peer-origin allowlist. It is safe to run more than once for the same provider URL. Review the changes and run `npm run validate:publication` before publishing. It changes local publication files only; it does not deploy anything.
 
 ## Development and verification
 
@@ -61,28 +78,50 @@ PORT=4173 npm run serve
 PORT=4174 npm run serve
 ```
 
-Open http://localhost:4173. The directory demo is configured to call the fictional provider at http://127.0.0.1:4174/partners/brightgrid/provider_profile. Both servers serve the same repository files on different origins, exercising browser CORS and the provider bridge path.
+The directory and provider must be served from distinct origins to exercise browser CORS and the bridge path. Use the exact directory origin in the provider bridge allowlist; do not use wildcard origins.
+
+## Deployment
+
+The static directory and provider are separate Vercel projects. Each build runs the repository verification suite and builds its own output directory. The directory deployment additionally runs a live smoke test against both hosted origins, checking manifests, network references, provider bridge assets, CORS, exact caller-origin configuration, and the directory worker CSP.
+
+Current deployment branches:
+
+- `deploy/vercel-static-production`: directory deployment.
+- `deploy/brightgrid-provider-preview`: independently hosted demo provider.
+
+The branch names are historical; the current deployments are staging. The Vercel projects are not yet connected to automatic GitHub deployments, so pushing a commit does not currently imply that Vercel has deployed it. Verify the deployment's commit SHA and READY state before relying on a change.
 
 ## Repository layout
 
 - `public/agent-manifest.json`: public directory network index.
 - `public/networks/`: portable directory network definition.
-- `public/partners/brightgrid/`: fictional provider fixture.
+- `public/partners/`: provider publications and demo fixture.
 - `public/runtime/`: vendored reference browser runtime.
 - `src/`: protocol, peer resolution, and publication validation.
-- `scripts/create-provider.mjs`: provider starter generator.\n- `scripts/register-provider.mjs`: exact-origin provider registration.
+- `scripts/create-provider.mjs`: provider starter generator.
+- `scripts/register-provider.mjs`: exact-origin provider registration.
 - `scripts/validate-publication.mjs`: publication validator.
-- `tests/`: protocol, peer, server, bridge-policy, publication, and generator tests.
+- `scripts/smoke-deployment.mjs`: hosted directory/provider integration smoke test.
+- `tests/`: protocol, peer, server, bridge-policy, publication, build, and generator tests.
 
 ## Publication validation
 
 Run `npm run validate:publication` before publishing. The validator walks `public/`, validates each site manifest and network definition, checks front-agent references, verifies every remote network reference has an exact `links.json` binding, enforces closed peer allowlists against resolved target origins, and confirms declared action modules and bridge assets exist. It also recognises the reference runtime's smaller action-bridge manifest.
 
+## Security model
+
+- Remote peer URLs must use HTTPS. HTTP is accepted only for loopback development.
+- Provider bridges allow only exact caller origins.
+- Registration compares the generated bridge against the expected generated output; it does not execute provider-supplied JavaScript.
+- The browser sandbox accepts only same-origin worker URLs.
+- The directory's worker response has a restrictive Content Security Policy.
+- The first provider exposes read-only synthetic catalog data. Real-world mutations require a separate threat model, authentication design, consent flow, and tests.
+
 ## Status and remaining verification
 
-The repository has automated tests for protocol artifacts, peer consent and URL validation, bounded artifact loading, local HTTP/CORS behavior, bridge caller-origin filtering, publication validation, and provider generation.
+Automated verification currently covers protocol artifacts, peer consent and URL validation, bounded artifact loading, local HTTP/CORS behavior, bridge caller-origin filtering, publication validation, provider generation, static builds, and a hosted HTTP smoke test.
 
-A full browser-driven model turn and cross-origin MessageChannel handshake still need an end-to-end run with a configured model key. Do not treat passing Node tests as proof that the complete browser conversation works.
+A full browser-driven model turn and cross-origin MessageChannel handshake against the actual hosted Vercel origins still need to pass with a configured model key. Passing Node tests and HTTP smoke tests is not proof that the complete browser conversation works.
 
 ## Specification
 
@@ -91,5 +130,3 @@ See the [Open Agentic Web MVP specification](https://github.com/cognizant-ai-lab
 ## Third-party runtime
 
 The browser runtime under `public/runtime/` is vendored from the Open Agentic Web project's `skills/agentify-website/runtime/` directory. Its upstream README identifies the Apache-2.0 license and upstream source commit. The corresponding license is included at `public/runtime/LICENSE.txt`.
-
-The local `action-transport.js` hardens bridge exposure by filtering action catalogs against exact caller origins. The BrightGrid fixture allowlists only `http://127.0.0.1:4173`. A generated provider receives the exact origin supplied to the generator; verify it before publishing.
