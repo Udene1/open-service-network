@@ -21,6 +21,30 @@ async function main() {
   page.on("pageerror", error => consoleErrors.push(error.message));
   page.on("console", message => { if (message.type() === "error") consoleErrors.push(message.text()); });
 
+  // Use the runtime's built-in deterministic browser mock for a real agent turn.
+  // This exercises orchestration and the peer bridge without a visitor API key.
+  await page.route("**/agent-manifest.json", async route => {
+    const response = await route.fetch();
+    if (new URL(route.request().url()).origin !== EXPECTED_ORIGIN) {
+      await route.fulfill({ response });
+      return;
+    }
+    const manifest = await response.json();
+    manifest.llm_router = {
+      ...(manifest.llm_router || {}),
+      base_url: "browser://mock",
+      mock: true,
+    };
+    const headers = { ...response.headers() };
+    delete headers["content-length"];
+    delete headers["content-encoding"];
+    await route.fulfill({
+      status: response.status(),
+      headers,
+      body: JSON.stringify(manifest),
+    });
+  });
+
   try {
     await page.goto(DIRECTORY_URL, { waitUntil: "networkidle", timeout: 45000 });
     await page.waitForFunction(
@@ -37,6 +61,20 @@ async function main() {
     assert(runtime.frontMan === "service_directory_agent", "Hosted assistant loaded an unexpected front agent.");
     assert(/Runtime ready|Agent network ready/.test(runtime.status), "Hosted assistant did not report runtime readiness.");
     evidence.checks.push({ name: "hosted-assistant-runtime", ...runtime });
+
+    const mockTurn = await page.evaluate(async () => {
+      const engine = window.__nsweb.engine;
+      engine.onConsent = async () => "allow";
+      const result = await engine.runTurn(
+        "What services does BrightGrid publish? Are pricing and availability published?",
+      );
+      return { text: result.text };
+    });
+    for (const expected of ["Payment integration", "Backend API development", "Systems integration"]) {
+      assert(mockTurn.text.includes(expected), `Mock agent turn did not return published offering: ${expected}`);
+    }
+    assert(/Not published/.test(mockTurn.text), "Mock agent turn did not preserve unpublished catalog constraints.");
+    evidence.checks.push({ name: "mock-model-agent-turn", status: "completed", answer: mockTurn.text });
 
     const declined = await page.evaluate(async ({ providerNetwork }) => {
       const { resolvePeer } = await import("/src/peer.js");
